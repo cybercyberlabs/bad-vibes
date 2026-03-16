@@ -183,7 +183,7 @@ def normalize_project_ref(project_ref: str) -> str:
         cleaned = cleaned[: -len(".supabase.co")]
     if not PROJECT_REF_RE.fullmatch(cleaned):
         raise FetchError(
-            "Invalid Supabase project ref. Pass just the subdomain, for example: vumzqsgkdkdaniowsafm"
+            "Invalid Supabase project ref. Pass just the subdomain, for example: fakeprojectref00test"
         )
     return f"https://{cleaned}.supabase.co"
 

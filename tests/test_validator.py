@@ -191,15 +191,15 @@ class SchemaValidatorTests(unittest.TestCase):
 
     def test_project_ref_normalizes_to_base_supabase_url(self) -> None:
         self.assertEqual(
-            normalize_project_ref("vumzqsgkdkdaniowsafm"),
-            "https://vumzqsgkdkdaniowsafm.supabase.co",
+            normalize_project_ref("fakeprojectref00test"),
+            "https://fakeprojectref00test.supabase.co",
         )
 
     def test_full_rest_url_is_reduced_to_base_project_host(self) -> None:
         base_url, api_key = extract_api_key(
-            project_url="https://vumzqsgkdkdaniowsafm.supabase.co/rest/v1/project_members?apikey=test-key"
+            project_url="https://fakeprojectref00test.supabase.co/rest/v1/project_members?apikey=test-key"
         )
-        self.assertEqual(base_url, "https://vumzqsgkdkdaniowsafm.supabase.co")
+        self.assertEqual(base_url, "https://fakeprojectref00test.supabase.co")
         self.assertEqual(api_key, "test-key")
 
     def test_write_row_format_is_explicit_about_safe_limits(self) -> None:
@@ -269,14 +269,14 @@ class SchemaValidatorTests(unittest.TestCase):
             [
                 "probe-access",
                 "--project-ref",
-                "vumzqsgkdkdaniowsafm",
+                "fakeprojectref00test",
                 "--api-key",
                 "test-key",
             ]
         )
 
         self.assertIsNone(args.schema_file)
-        self.assertEqual(args.project_ref, "vumzqsgkdkdaniowsafm")
+        self.assertEqual(args.project_ref, "fakeprojectref00test")
 
     @patch("bad_vibes.supabase.urlopen")
     def test_fetch_live_schema_uses_rest_v1_openapi_path(self, mock_urlopen) -> None:
@@ -292,10 +292,10 @@ class SchemaValidatorTests(unittest.TestCase):
 
         mock_urlopen.return_value = FakeResponse()
 
-        fetch_live_schema(project_ref="vumzqsgkdkdaniowsafm", api_key="test-key")
+        fetch_live_schema(project_ref="fakeprojectref00test", api_key="test-key")
 
         request = mock_urlopen.call_args.args[0]
-        self.assertEqual(request.full_url, "https://vumzqsgkdkdaniowsafm.supabase.co/rest/v1/")
+        self.assertEqual(request.full_url, "https://fakeprojectref00test.supabase.co/rest/v1/")
 
     def test_scan_assets_detects_create_client(self) -> None:
         assets = [
@@ -303,7 +303,7 @@ class SchemaValidatorTests(unittest.TestCase):
                 kind="inline",
                 source="https://example.com#inline-script-1",
                 content=(
-                    'const client = createClient("https://vumzqsgkdkdaniowsafm.supabase.co",'
+                    'const client = createClient("https://fakeprojectref00test.supabase.co",'
                     ' "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.aaaa.bbbb");'
                 ),
             )
@@ -312,7 +312,7 @@ class SchemaValidatorTests(unittest.TestCase):
         findings = scan_assets_for_supabase(assets)
 
         self.assertEqual(len(findings), 1)
-        self.assertEqual(findings[0].project_ref, "vumzqsgkdkdaniowsafm")
+        self.assertEqual(findings[0].project_ref, "fakeprojectref00test")
         self.assertEqual(findings[0].indicator, "createClient")
 
     @patch("bad_vibes.discovery.urlopen")
@@ -321,13 +321,13 @@ class SchemaValidatorTests(unittest.TestCase):
             "https://example.com": """
                 <html>
                   <head>
-                    <script>const url = "https://vumzqsgkdkdaniowsafm.supabase.co";</script>
+                    <script>const url = "https://fakeprojectref00test.supabase.co";</script>
                     <script src="/assets/app.js"></script>
                   </head>
                 </html>
             """,
             "https://example.com/assets/app.js": (
-                'createClient("https://vumzqsgkdkdaniowsafm.supabase.co",'
+                'createClient("https://fakeprojectref00test.supabase.co",'
                 ' "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.aaaa.bbbb");'
             ),
         }
@@ -398,8 +398,8 @@ class SchemaValidatorTests(unittest.TestCase):
             assets_scanned=2,
             findings=[
                 DiscoveryFinding(
-                    project_ref="vumzqsgkdkdaniowsafm",
-                    project_url="https://vumzqsgkdkdaniowsafm.supabase.co",
+                    project_ref="fakeprojectref00test",
+                    project_url="https://fakeprojectref00test.supabase.co",
                     api_key="key-1",
                     source="https://example.com#inline-script-1",
                     source_kind="inline",
@@ -408,8 +408,8 @@ class SchemaValidatorTests(unittest.TestCase):
                     snippet="...",
                 ),
                 DiscoveryFinding(
-                    project_ref="vumzqsgkdkdaniowsafm",
-                    project_url="https://vumzqsgkdkdaniowsafm.supabase.co",
+                    project_ref="fakeprojectref00test",
+                    project_url="https://fakeprojectref00test.supabase.co",
                     api_key="key-1",
                     source="https://example.com/assets/app.js",
                     source_kind="external",
@@ -423,7 +423,7 @@ class SchemaValidatorTests(unittest.TestCase):
         runs = run_discovered_probes(report, test_post=False, timeout_seconds=30, silent=True)
 
         self.assertEqual(len(runs), 1)
-        self.assertEqual(runs[0]["project_ref"], "vumzqsgkdkdaniowsafm")
+        self.assertEqual(runs[0]["project_ref"], "fakeprojectref00test")
 
     # ── Preservation Property Tests (Task 2) ──────────────────────────────
     # **Validates: Requirements 3.1, 3.2, 3.3, 3.4**
@@ -447,7 +447,7 @@ class SchemaValidatorTests(unittest.TestCase):
             </html>
         """
         external_app = (
-            'createClient("https://abcdefghijklmnopqrst.supabase.co",'
+            'createClient("https://faketestrefabcdefgh.supabase.co",'
             ' "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.aaaa.bbbb");'
         )
         external_vendor = 'console.log("no supabase here");'
@@ -504,7 +504,7 @@ class SchemaValidatorTests(unittest.TestCase):
             <html>
               <head>
                 <script>
-                  const client = createClient("https://inlineproject.supabase.co",
+                  const client = createClient("https://fakeinlineproj.supabase.co",
                     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.inline.test");
                 </script>
                 <script src="/assets/clean.js"></script>
@@ -545,8 +545,8 @@ class SchemaValidatorTests(unittest.TestCase):
         inline_findings = [f for f in report.findings if f.source_kind == "inline"]
         self.assertGreaterEqual(len(inline_findings), 1, "Inline Supabase credentials must be detected")
         self.assertTrue(
-            any(f.project_ref == "inlineproject" for f in inline_findings),
-            "Inline finding should have project_ref 'inlineproject'",
+            any(f.project_ref == "fakeinlineproj" for f in inline_findings),
+            "Inline finding should have project_ref 'fakeinlineproj'",
         )
 
     @patch("bad_vibes.discovery.urlopen")
